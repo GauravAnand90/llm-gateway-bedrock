@@ -11,7 +11,7 @@ for team in "$@"; do
     | python3 -c "$(cat <<'PY'
 import sys, json
 t = json.load(sys.stdin)["team_info"]
-print(f"{t.get('team_alias')}: spend=${t.get('spend') or 0:.4f} budget=${t.get('max_budget')}")
+print(f"{t.get('team_alias')}: spend=${t.get('spend') or 0:.6f} budget=${t.get('max_budget')}")
 PY
 )"
 done

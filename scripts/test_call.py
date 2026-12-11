@@ -14,7 +14,7 @@ try:
     resp = client.chat.completions.create(
         model=model,
         messages=[{"role": "user", "content": prompt}],
-        max_tokens=200,
+        max_tokens=1500,
     )
 except APIStatusError as e:
     print(f"DENIED / ERROR  HTTP {e.status_code}: {e.message}")

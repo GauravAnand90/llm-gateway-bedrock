@@ -89,6 +89,21 @@ python scripts/test_call.py <key> nova-lite "My SSN is 123-45-6789, summarize my
 ```
 
 ## Cleanup
+
+## Latency and cost tuning
+
+| Test | Latency | Output tokens |
+|---|---|---|
+| gemini-flash, default thinking | 46.9s | 512 |
+| gemini-flash, `reasoning_effort: low` (set in gateway config) | 8.6s – 11.0s | 55 – 64 |
+| Direct call to Gemini API (no gateway) | 16.3s | - |
+| gemini-flash-lite | 0.9s | 25 |
+
+What I found:
+- The thinking model was spending most of its tokens on hidden reasoning. Setting `reasoning_effort: low` in the gateway cut output tokens about 8x with no change to the answer quality, and no client code changes.
+- I timed the provider directly to separate gateway overhead from provider latency. Gateway overhead was negligible; the 45s outliers came from free-tier variance on the provider side.
+- Decision: route simple tasks to `gemini-flash-lite` (sub-second), keep `gemini-flash` for harder prompts.
+
 ## Screenshots
 
 **Teams with budgets and model access**
