@@ -89,6 +89,14 @@ python scripts/test_call.py <key> nova-lite "My SSN is 123-45-6789, summarize my
 ```
 
 ## Cleanup
+## Screenshots
+
+**Teams with budgets and model access**
+![Teams](docs/screenshots/teams.png)
+
+**Virtual keys per team**
+![Virtual keys](docs/screenshots/Key.png)
+
 ```bash
 docker compose down -v
 cd terraform && terraform destroy -var="alert_email=you@example.com"
