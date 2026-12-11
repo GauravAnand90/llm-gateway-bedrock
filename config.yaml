@@ -1,0 +1,43 @@
+# LiteLLM proxy config - LLM gateway in front of AWS Bedrock
+# Clients call the "model_name" alias; LiteLLM maps it to the real Bedrock model.
+
+model_list:
+  # Cheap, fast Claude model - default for most teams
+  - model_name: claude-haiku
+    litellm_params:
+      model: bedrock/us.anthropic.claude-haiku-5-5
+      aws_region_name: os.environ/AWS_REGION_NAME
+
+  # Very cheap Amazon model - good for testing and simple tasks
+  - model_name: nova-lite
+    litellm_params:
+      model: bedrock/converse/us.amazon.nova-lite-v1:0
+      aws_region_name: os.environ/AWS_REGION_NAME
+
+  # Open-source model on Bedrock
+  - model_name: llama-8b
+    litellm_params:
+      model: bedrock/meta.llama3-1-8b-instruct-v1:0
+      aws_region_name: os.environ/AWS_REGION_NAME
+
+# Fallback: if claude-haiku fails (throttling / outage), retry on nova-lite
+router_settings:
+  num_retries: 2
+  timeout: 60
+  fallbacks:
+    - claude-haiku: ["nova-lite"]
+
+litellm_settings:
+  drop_params: true          # ignore OpenAI params a Bedrock model doesn't support
+  # --- Phase 2: Bedrock Guardrails (uncomment after terraform creates it) ---
+  # guardrails:
+  #   - guardrail_name: "bedrock-pii-guard"
+  #     litellm_params:
+  #       guardrail: bedrock
+  #       mode: "pre_call"
+  #       guardrailIdentifier: os.environ/BEDROCK_GUARDRAIL_ID
+  #       guardrailVersion: os.environ/BEDROCK_GUARDRAIL_VERSION
+
+general_settings:
+  master_key: os.environ/LITELLM_MASTER_KEY
+  database_url: os.environ/DATABASE_URL
